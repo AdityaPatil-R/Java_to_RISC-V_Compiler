@@ -1,24 +1,29 @@
 # MiniJava → RISC-V Compiler
 
 A four-stage compiler written in Java that lowers
-[MiniJava](https://www.cambridge.org/resources/052182060X/MCIIJ2e/) — a subset
+[MiniJava](https://www.cambridge.org/resources/052182060X/MCIIJ2e/), a subset
 of Java with classes, inheritance, single-dimension `int[]`, `boolean`, and
-recursion — into RISC-V assembly runnable on the Venus simulator.
+recursion, into RISC-V assembly.
 
 ## Pipeline
 
 ```
-MiniJava source
-    │
-    ▼  typecheck.Typecheck   ── reports "Program type checked successfully" or "Type error"
-    │
-    ▼  j2s.J2S               ── lowers to Sparrow IR (3-address, named temporaries)
-    │
-    ▼  s2sv.S2SV             ── linear-scan register allocation → SparrowV (registers + spills)
-    │
-    ▼  sv2v.SV2V             ── frame layout + instruction selection → RISC-V assembly
-    │
-RISC-V .s
+  MiniJava source
+         │
+         ▼  
+typecheck.Typecheck ── Type checks initial Java input
+         │
+         ▼  
+      j2s.J2S       ── Lowers Java to Sparrow IR
+         │
+         ▼  
+     s2sv.S2SV      ── Performs linear-scan register allocation, converting to Sparrow-V
+         │
+         ▼  
+     sv2v.SV2V      ── Does frame layout and instruction selection to convert to RISC-V
+         │
+         ▼ 
+     RISC-V .s
 ```
 
 Each stage is a standalone `main` that reads stdin and writes stdout, so they
@@ -34,13 +39,13 @@ javac -d build $(find . -name '*.java')
 
 ## Run
 
-Type-check a program:
+To type-check a program:
 
 ```bash
 java -cp build typecheck.Typecheck < examples/Factorial.java
 ```
 
-Compile a program end-to-end:
+To compile a program end-to-end:
 
 ```bash
 java -cp build j2s.J2S < examples/Factorial.java | java -cp build s2sv.S2SV | java -cp build sv2v.SV2V > Factorial.s
@@ -60,9 +65,9 @@ java -jar venus.jar Factorial.s
 
 ```
 typecheck/   Stage 1 — MiniJava type checker
-j2s/         Stage 2 — MiniJava → Sparrow lowering
-s2sv/        Stage 3 — Sparrow → SparrowV (register allocation)
-sv2v/        Stage 4 — SparrowV → RISC-V codegen
+j2s/         Stage 2 — MiniJava → Sparrow 
+s2sv/        Stage 3 — Sparrow → Sparrow-V 
+sv2v/        Stage 4 — Sparrow-V → RISC-V 
 
 minijava/    JTB/JavaCC-generated MiniJava parser + AST + visitors
 IR/          JavaCC-generated Sparrow/SparrowV parser + AST + visitors
@@ -85,3 +90,5 @@ Try:
 java -cp build typecheck.Typecheck < examples/Basic.java
 java -cp build j2s.J2S < examples/Factorial.java | head
 ```
+
+Note: This project was done using homeworks and resources from COM SCI 132: Compiler Construction at UCLA
